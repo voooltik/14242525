@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- Telegram Mini App Meta Tags -->
+  <meta name="telegram-webapp" content="webapp" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Конкурс Красоты" />
+  
+  <!-- Theme Colors -->
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>👑</text></svg>" />
+  
+  <!-- Page Title -->
+  <title>Конкурс Красоты</title>
+  
+  <!-- Tailwind CSS -->
+  <link href="./styles/globals.css" rel="stylesheet" />
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  
+  <!-- Prevent zooming and scrolling issues on mobile -->
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -khtml-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    
+    input, textarea {
+      -webkit-user-select: text;
+      -khtml-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: manipulation;
+    }
+    
+    /* Prevent pull-to-refresh */
+    body {
+      overscroll-behavior-y: contain;
+    }
+    
+    /* Loading screen */
+    #loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--tg-theme-bg-color, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+    
+    #loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--tg-theme-hint-color, #999999);
+      border-top: 3px solid var(--tg-theme-button-color, #2481cc);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    .loading-text {
+      margin-top: 16px;
+      color: var(--tg-theme-text-color, #000000);
+      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Hidden utility class */
+    .hidden {
+      display: none;
+    }
+    
+    /* Telegram theme variables fallback */
+    :root {
+      --tg-theme-bg-color: #ffffff;
+      --tg-theme-text-color: #000000;
+      --tg-theme-hint-color: #999999;
+      --tg-theme-link-color: #2481cc;
+      --tg-theme-button-color: #2481cc;
+      --tg-theme-button-text-color: #ffffff;
+      --tg-theme-secondary-bg-color: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading">
+    <div style="text-align: center;">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Загрузка...</div>
+    </div>
+  </div>
+  
+  <!-- App Root -->
+  <div id="app" class="min-h-screen bg-background">
+    <!-- Content will be injected here -->
+  </div>
+  
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- App Scripts -->
+  <script src="./js/utils.js"></script>
+  <script src="./js/components/PhotoCard.js"></script>
+  <script src="./js/components/TelegramAuth.js"></script>
+  <script src="./js/components/MobileNavigation.js"></script>
+  <script src="./js/components/PhotoUpload.js"></script>
+  <script src="./js/components/FairFeed.js"></script>
+  <script src="./js/components/TopPhotos.js"></script>
+  <script src="./js/components/UserProfile.js"></script>
+  <script src="./js/app.js"></script>
+  
+  <!-- App Initialization -->
+  <script>
+    // Initialize Telegram WebApp
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      
+      // Configure WebApp
+      tg.ready();
+      tg.expand();
+      
+      // Apply theme colors to CSS variables
+      if (tg.themeParams) {
+        const root = document.documentElement;
+        const params = tg.themeParams;
+        
+        if (params.bg_color) root.style.setProperty('--tg-theme-bg-color', params.bg_color);
+        if (params.text_color) root.style.setProperty('--tg-theme-text-color', params.text_color);
+        if (params.hint_color) root.style.setProperty('--tg-theme-hint-color', params.hint_color);
+        if (params.link_color) root.style.setProperty('--tg-theme-link-color', params.link_color);
+        if (params.button_color) root.style.setProperty('--tg-theme-button-color', params.button_color);
+        if (params.button_text_color) root.style.setProperty('--tg-theme-button-text-color', params.button_text_color);
+        if (params.secondary_bg_color) root.style.setProperty('--tg-theme-secondary-bg-color', params.secondary_bg_color);
+      }
+      
+      // Set theme-color meta tag
+      const themeColor = tg.themeParams.bg_color || (tg.colorScheme === 'dark' ? '#1a1a1a' : '#ffffff');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', themeColor);
+      
+      // Disable context menu on long press
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+      });
+      
+      // Prevent default touch behaviors that might interfere with the app
+      document.addEventListener('touchstart', function(e) {
+        if (e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function(e) {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, false);
+      
+      // Handle back button
+      tg.BackButton.onClick(function() {
+        window.dispatchEvent(new CustomEvent('telegram-back-button'));
+      });
+      
+      console.log('Telegram WebApp initialized:', {
+        version: tg.version,
+        platform: tg.platform,
+        colorScheme: tg.colorScheme,
+        user: tg.initDataUnsafe?.user
+      });
+    } else {
+      console.warn('Telegram WebApp not available. Running in development mode.');
+    }
+    
+    // Hide loading screen when app is loaded
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        const loading = document.getElementById('loading');
+        if (loading) {
+          loading.classList.add('hidden');
+          setTimeout(() => loading.remove(), 300);
+        }
+      }, 500);
+    });
+    
+    // Handle viewport changes (for mobile keyboards)
+    if (window.visualViewport) {
+      function handleViewportChange() {
+        const { height } = window.visualViewport;
+        document.documentElement.style.setProperty('--viewport-height', height + 'px');
+      }
+      
+      window.visualViewport.addEventListener('resize', handleViewportChange);
+      handleViewportChange();
+    }
+    
+    // Prevent zoom on double tap
+    let lastTouchTime = 0;
+    document.addEventListener('touchstart', function(e) {
+      const currentTime = new Date().getTime();
+      const tapLength = currentTime - lastTouchTime;
+      if (tapLength < 500 && tapLength > 0) {
+        e.preventDefault();
+      }
+      lastTouchTime = currentTime;
+    });
+    
+    // Initialize app when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      window.BeautyContestApp.init();
+    });
+  </script>
+</body>
+</html>
